@@ -1,0 +1,205 @@
+﻿@page
+@model IndexModel
+
+<style>
+    :root{
+        --bg: @Model.PageStyle.Background;
+        --text: @Model.PageStyle.Text;
+        --panel: @Model.PageStyle.Panel;
+
+        --btn-bg: @Model.ButtonStyle.ButtonBackground;
+        --btn-text: @Model.ButtonStyle.ButtonText;
+        --btn-border: @Model.ButtonStyle.ButtonBorder;
+        --border: color-mix(in srgb, var(--text) 22%, transparent);
+        --shadow: 0 10px 30px rgba(0,0,0,.15);
+        --radius: 16px;
+    }
+
+    body { margin: 0; }
+    .page {
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        padding: 28px 16px;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 16px; }
+
+    .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+    }
+
+    .header {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .title { margin: 0; font-size: 22px; letter-spacing: .2px; }
+    .subtitle { margin: 0; opacity: .85; font-size: 13px; }
+
+    .btn {
+        background: var(--btn-bg);
+        color: var(--btn-text);
+        border: 1px solid var(--btn-border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .grid {
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+    }
+    @if (Model.BuildLog.Count > 0)
+{
+    <div class="divider"></div>
+    <h3 style="margin:0; font-size:16px;">Процесс сборки (Builder/Director)</h3>
+    <ol>
+                                                                                                                        @foreach (var step in Model.BuildLog)
+        {
+            <li>@step</li>
+        }
+    </ol>
+}
+    @@media (max-width: 720px){
+        .grid { grid-template-columns: 1fr; }
+    }
+
+    .field { display:flex; flex-direction:column; gap:6px; }
+    label { font-size: 13px; opacity: .9; }
+    select, input[type="text"] {
+        background: color-mix(in srgb, var(--bg) 60%, var(--panel));
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        outline: none;
+    }
+
+    .checks { display:flex; gap: 14px; flex-wrap: wrap; align-items:center; margin-top: 10px; }
+    .check {
+        display:flex; gap:8px; align-items:center;
+        background: color-mix(in srgb, var(--bg) 40%, var(--panel));
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 8px 10px;
+    }
+    .check input { transform: translateY(1px); }
+
+    .actions { display:flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+    .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 14px 0;
+    }
+
+    .current {
+        display:flex;
+        justify-content:space-between;
+        gap: 12px;
+        align-items:flex-start;
+        flex-wrap: wrap;
+    }
+    .current h3 { margin:0; font-size:16px; }
+    .pill {
+        background: color-mix(in srgb, var(--bg) 35%, var(--panel));
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 12px;
+        opacity: .95;
+    }
+
+    ol { margin: 8px 0 0 18px; padding: 0; }
+    li { margin: 6px 0; opacity: .95; }
+</style>
+
+<div class="page">
+    <div class="wrap">
+
+        <div class="card">
+            <div class="header">
+                <div>
+                    <h1 class="title">Drink Builder</h1>
+                </div>
+
+                <form method="post">
+                    <button type="submit" asp-page-handler="ToggleTheme" class="btn">
+                        Theme: @Model.ThemeName
+                    </button>
+                </form>
+            </div>
+
+            <div class="divider"></div>
+
+            <form method="post">
+                <div class="grid">
+                    <div class="field">
+                        <label>Основа</label>
+                        <select asp-for="BaseType">
+                            <option value="Coffee">Кофе</option>
+                            <option value="Tea">Чай</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Размер</label>
+                        <select asp-for="Size">
+                            <option value="S">S</option>
+                            <option value="M">M</option>
+                            <option value="L">L</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="checks">
+                    <label class="check"><input type="checkbox" asp-for="HasMilk" /> Молоко</label>
+                    <label class="check"><input type="checkbox" asp-for="HasSyrup" /> Сироп</label>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" asp-page-handler="Create" class="btn">Create</button>
+                    <button type="submit" asp-page-handler="Clone" class="btn">Clone</button>
+                </div>
+            </form>
+        </div>
+
+        @if (Model.CurrentDrink != null)
+        {
+            <div class="card">
+                <div class="current">
+                    <div>
+                        <h3>Текущий напиток</h3>
+                        <div style="margin-top:6px;">@Model.CurrentDrink.ToString()</div>
+                    </div>
+                    <div class="pill">Заказов: @Model.OrdersCount</div>
+                </div>
+
+                @if (Model.OrdersCount > 0)
+                {
+                    <div class="divider"></div>
+                    <h3 style="margin:0; font-size:16px;">История заказов</h3>
+                    <ol>
+                        @foreach (var d in Model.Orders)
+                        {
+                            <li>@d.ToString()</li>
+                        }
+                    </ol>
+                }
+            </div>
+        }
+    </div>
+</div>
